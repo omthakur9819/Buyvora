@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+.venv/
+ENV/
+
+# Environment Variables
+.env
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project Specific
+static/images/*
+!static/images/.gitkeep
+!static/images/placeholder.svg
+!static/images/products/
+!static/images/products/*.svg
+!static/images/products/*.jpg
+!static/images/products/*.jpeg
+!static/images/products/*.webp
+
+# Large Media Files in root (if they are samples)
+headphones.jpg
+python course.jpg

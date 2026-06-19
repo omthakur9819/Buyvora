@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Admin · BuyVora{% endblock %}
+{% block content %}
+<h1 class="h4 mb-2">Admin panel</h1>
+<p class="small text-muted mb-4">Logged-in users’ carts are stored in the database so you can review them here. Guest carts (not logged in) stay in the browser only.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3">
+        <h2 class="h6 text-muted mb-0">Users</h2>
+        <p class="fs-4 fw-bold mb-0">{{ users }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3">
+        <h2 class="h6 text-muted mb-0">Products</h2>
+        <p class="fs-4 fw-bold mb-0">{{ products }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3">
+        <h2 class="h6 text-muted mb-0">Orders</h2>
+        <p class="fs-4 fw-bold mb-0">{{ orders_c }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3">
+        <h2 class="h6 text-muted mb-0">Cart lines</h2>
+        <p class="fs-4 fw-bold mb-0">{{ cart_lines_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body py-3">
+        <h2 class="h6 text-muted mb-0">Users w/ cart</h2>
+        <p class="fs-4 fw-bold mb-0">{{ users_with_cart }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{{ url_for('add_product') }}" class="btn btn-warning text-dark fw-semibold">Add product + image</a>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Platform analytics</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Bulk import (CSV)</div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('csv_upload') }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+      <div class="col-md-8">
+        <label class="form-label small">File (columns: name, category, price, stock, optional description)</label>
+        <input type="file" name="file" accept=".csv" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-secondary w-100">Upload CSV</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">All user carts (saved)</h2>
+{% if cart_summary %}
+<div class="table-responsive mb-2">
+  <table class="table table-sm table-bordered bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>User</th>
+        <th>Email</th>
+        <th>Line items</th>
+        <th>Cart value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in cart_summary %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.email }}</td>
+        <td>{{ row.line_count }}</td>
+        <td>${{ '%.2f'|format(row.cart_value|float) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted small">No saved carts yet (users must be logged in while shopping).</p>
+{% endif %}
+
+<div class="table-responsive mb-5">
+  <table class="table table-sm table-bordered bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>User</th>
+        <th>Product</th>
+        <th>Qty</th>
+        <th>Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in cart_lines %}
+      <tr>
+        <td>{{ row.user_name }}<br><span class="small text-muted">{{ row.user_email }}</span></td>
+        <td>{{ row.product_name }}</td>
+        <td>{{ row.quantity }}</td>
+        <td>${{ '%.2f'|format(row.line_total|float) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-muted">No cart lines.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5 mb-3">All orders (every user)</h2>
+{% for o in all_orders %}
+<div class="card mb-3 shadow-sm">
+  <div class="card-header d-flex flex-wrap justify-content-between gap-2 bg-white">
+    <span><strong>Order #{{ o.order_id }}</strong> — {{ o.customer_name }} &lt;{{ o.customer_email }}&gt;</span>
+    <span class="badge bg-secondary">{{ o.status }}</span>
+  </div>
+  <div class="card-body py-2">
+    <p class="small text-muted mb-2">{{ o.created_at }}</p>
+    <ul class="list-unstyled mb-2 small">
+      {% for it in o['items'] %}
+      <li class="d-flex align-items-center gap-2 py-2 {% if not loop.last %}border-bottom border-light{% endif %}">
+        <span class="flex-shrink-0 order-line-thumb order-line-thumb-sm">
+          <img src="{{ it.image_url or url_for('static', filename='images/placeholder.svg') }}" alt="">
+        </span>
+        <span>{{ it.name }} × {{ it.quantity }} @ ${{ '%.2f'|format(it.price|float) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="mb-0 fw-semibold">Total: ${{ '%.2f'|format(o.total_amount|float) }}</p>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No orders yet.</p>
+{% endfor %}
+
+<h2 class="h5 mt-5 mb-3">Products</h2>
+<div class="table-responsive">
+  <table class="table table-sm table-bordered bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in plist %}
+      <tr>
+        <td>{{ p.product_id }}</td>
+        <td style="width:72px"><img src="{{ p.image_url }}" alt="" class="img-fluid" style="max-height:48px;object-fit:contain"></td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category }}</td>
+        <td>${{ '%.2f'|format(p.price|float) }}</td>
+        <td>{{ p.stock }}</td>
+        <td class="text-nowrap">
+          <a href="{{ url_for('edit_product', product_id=p.product_id) }}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+          <form method="post" action="{{ url_for('delete_product', product_id=p.product_id) }}" class="d-inline" onsubmit="return confirm('Delete this product?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

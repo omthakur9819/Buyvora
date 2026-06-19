@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Edit product · BuyVora{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Edit product</h1>
+<form method="post" enctype="multipart/form-data" class="col-lg-8">
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" name="name" class="form-control" required value="{{ product.name }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Category</label>
+    <select name="category" class="form-select" required>
+      {% for c in categories %}
+      <option value="{{ c }}" {% if c == product.category %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="row g-2">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Price</label>
+      <input type="number" step="0.01" name="price" class="form-control" required value="{{ product.price }}">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Stock</label>
+      <input type="number" name="stock" class="form-control" min="0" required value="{{ product.stock }}">
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control" rows="4">{{ product.description or '' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Image</label>
+    <p class="small text-muted mb-2">Current image:</p>
+    <div class="mb-2">
+      <img src="{{ product.image_url }}" alt="" class="img-thumbnail" style="max-height:160px;object-fit:contain" id="currentImg">
+    </div>
+    <label class="form-label small">Replace with new file (jpg, png, webp) — leave empty to keep current</label>
+    <input type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/webp" class="form-control" id="imgInput">
+    <div class="mt-2"><img id="imgPreview" src="" alt="" class="img-thumbnail d-none" style="max-height:200px"></div>
+  </div>
+  <button type="submit" class="btn btn-warning text-dark fw-semibold">Save changes</button>
+  <a href="{{ url_for('admin') }}" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('imgInput')?.addEventListener('change', function(ev) {
+  const f = ev.target.files[0];
+  const prev = document.getElementById('imgPreview');
+  const cur = document.getElementById('currentImg');
+  if (!f) { prev.classList.add('d-none'); cur.classList.remove('d-none'); return; }
+  prev.src = URL.createObjectURL(f);
+  prev.classList.remove('d-none');
+  cur.classList.add('d-none');
+});
+</script>
+{% endblock %}

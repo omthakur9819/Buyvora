@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Cart · BuyVora{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Shopping cart</h1>
+{% if admin_no_cart %}
+<div class="alert alert-info border-0 shadow-sm">Purchasing is disabled for administrator accounts. Use the <a href="{{ url_for('admin') }}" class="alert-link">Admin panel</a> to manage the store.</div>
+<p class="text-muted mb-0"><a href="{{ url_for('shop') }}">Back to shop</a></p>
+{% elif items %}
+<table class="table table-bordered bg-white shadow-sm">
+  <thead class="table-light">
+    <tr>
+      <th>Product</th>
+      <th>Price</th>
+      <th>Qty</th>
+      <th>Subtotal</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in items %}
+    <tr>
+      <td>
+        <a href="{{ url_for('product_detail', product_id=row.product.product_id) }}">{{ row.product.name }}</a>
+      </td>
+      <td>${{ '%.2f'|format(row.product.price|float) }}</td>
+      <td style="max-width:120px">
+        <form method="post" action="{{ url_for('cart_update') }}" class="d-flex gap-1">
+          <input type="hidden" name="product_id" value="{{ row.product.product_id }}">
+          <input type="number" name="quantity" value="{{ row.quantity }}" min="1" max="{{ row.product.stock }}" class="form-control form-control-sm">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+        </form>
+      </td>
+      <td>${{ '%.2f'|format(row.line_total) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('cart_remove') }}">
+          <input type="hidden" name="product_id" value="{{ row.product.product_id }}">
+          <button type="submit" class="btn btn-sm btn-link text-danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="fs-5"><strong>Total:</strong> <span class="price-tag">${{ '%.2f'|format(total) }}</span></p>
+{% if session.get('user_id') %}
+<form method="post" action="{{ url_for('checkout') }}">
+  <button type="submit" class="btn btn-warning text-dark btn-lg fw-semibold">Place order</button>
+</form>
+{% else %}
+<p><a href="{{ url_for('login', next=url_for('cart')) }}" class="btn btn-warning text-dark">Login to checkout</a></p>
+{% endif %}
+{% else %}
+<p class="text-muted">Your cart is empty. <a href="{{ url_for('shop') }}">Continue shopping</a></p>
+{% endif %}
+{% endblock %}

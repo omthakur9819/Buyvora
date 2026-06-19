@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · BuyVora{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="bg-white p-4 rounded shadow-sm text-center">
+      <img src="{{ product.image_url or url_for('static', filename='images/placeholder.svg') }}" class="img-fluid" alt="{{ product.name }}" style="max-height:360px;object-fit:contain">
+    </div>
+  </div>
+  <div class="col-md-7">
+    <p class="text-muted small mb-1">{{ product.category }}</p>
+    <h1 class="h3">{{ product.name }}</h1>
+    <p class="price-tag mb-2">${{ '%.2f'|format(product.price|float) }}</p>
+    {% if product.review_count and product.review_count > 0 %}
+      <p class="small">{{ '%.1f'|format(product.avg_rating|float) }} ★ average · {{ product.review_count }} reviews</p>
+    {% endif %}
+    <p class="text-secondary">{{ product.description }}</p>
+    <p class="small"><strong>Stock:</strong> {{ product.stock }}</p>
+    {% if session.get('role') == 'admin' %}
+    <p class="text-muted small mb-4">Purchasing is disabled for administrator accounts. Use <a href="{{ url_for('admin') }}">Admin</a> to manage products.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('cart_add') }}" class="row g-2 align-items-center mb-4">
+      <input type="hidden" name="product_id" value="{{ product.product_id }}">
+      <div class="col-auto">
+        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:5rem">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-warning text-dark fw-semibold" type="submit" {% if product.stock < 1 %}disabled{% endif %}>Add to cart</button>
+      </div>
+    </form>
+    {% endif %}
+
+    <hr>
+    <h2 class="h5">Customer reviews</h2>
+    {% if session.get('user_id') %}
+    <form method="post" action="{{ url_for('add_review', product_id=product.product_id) }}" class="mb-4">
+      <div class="row g-2">
+        <div class="col-md-2">
+          <select name="rating" class="form-select" required>
+            {% for i in range(1,6) %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-10">
+          <input type="text" name="comment" class="form-control" placeholder="Write a comment" required>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Submit review</button>
+        </div>
+      </div>
+    </form>
+    {% else %}
+    <p class="small text-muted"><a href="{{ url_for('login') }}">Login</a> to leave a review.</p>
+    {% endif %}
+
+    {% for r in reviews %}
+    <div class="border-bottom py-2">
+      <strong>{{ r.u_name }}</strong>
+      <span class="stars">{% for i in range(r.rating) %}★{% endfor %}</span>
+      <p class="mb-0 small">{{ r.comment }}</p>
+      <span class="text-muted small">{{ r.created_at }}</span>
+    </div>
+    {% else %}
+    <p class="text-muted small">No reviews yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

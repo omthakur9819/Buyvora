@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Analytics · BuyVora{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<h1 class="h4 mb-2">Platform analytics</h1>
+<p class="text-muted small mb-4">Admin-only · Aggregated from PostgreSQL</p>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6">Top selling products (units)</h2>
+        <canvas id="chartTop" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6">Most reviewed</h2>
+        <canvas id="chartReviews" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6">Best rated (avg)</h2>
+        <canvas id="chartRated" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6">Revenue per product</h2>
+        <canvas id="chartRev" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const topSelling = {{ chart_top|tojson }};
+const mostReviewed = {{ chart_mr|tojson }};
+const bestRated = {{ chart_br|tojson }};
+const revenue = {{ chart_rev|tojson }};
+
+function barChart(id, labels, data, label, color) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: label, data: data, backgroundColor: color || 'rgba(255, 153, 0, 0.75)' }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+barChart('chartTop', topSelling.labels, topSelling.values, 'Units', 'rgba(35, 47, 62, 0.85)');
+barChart('chartReviews', mostReviewed.labels, mostReviewed.values, 'Reviews', 'rgba(0, 123, 167, 0.75)');
+barChart('chartRated', bestRated.labels, bestRated.values, 'Avg rating', 'rgba(180, 40, 40, 0.75)');
+barChart('chartRev', revenue.labels, revenue.values, 'Revenue', 'rgba(0, 100, 0, 0.65)');
+</script>
+{% endblock %}

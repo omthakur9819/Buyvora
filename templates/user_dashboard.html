@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}My insights · BuyVora{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Your personalized insights</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 text-muted">Total spent</h2>
+        <p class="display-6 price-tag mb-0">${{ '%.2f'|format(total_spent|float) }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Most purchased categories</div>
+      <div class="card-body">
+        {% if fav_cats %}
+        <ul class="list-unstyled mb-0">
+          {% for c in fav_cats %}
+          <li class="d-flex justify-content-between py-1 border-bottom">
+            <span>{{ c.category }}</span>
+            <span class="badge bg-secondary">{{ c.cnt }} items</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted small mb-0">No orders yet — place an order to see category breakdown.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Products you reviewed</div>
+      <div class="card-body">
+        {% if my_reviews %}
+        <ul class="list-unstyled mb-0">
+          {% for r in my_reviews %}
+          <li class="py-2 border-bottom">
+            <a href="{{ url_for('product_detail', product_id=r.product_id) }}">{{ r.name }}</a>
+            <span class="stars">{% for i in range(r.rating) %}★{% endfor %}</span>
+            <p class="small text-muted mb-0">{{ r.comment }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted small mb-0">You have not reviewed any products yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mt-4 mb-3">Recommended for you</h2>
+<p class="small text-muted">Based on categories you buy and global popularity.</p>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+  {% for p in recommended %}
+  <div class="col">
+    <div class="card product-card h-100 shadow-sm">
+      <a href="{{ url_for('product_detail', product_id=p.product_id) }}" class="text-decoration-none text-dark">
+        <div class="card-img-wrap rounded-top">
+          <img src="{{ p.image_url or url_for('static', filename='images/placeholder.svg') }}" alt="">
+        </div>
+        <div class="card-body">
+          <h3 class="h6 text-truncate">{{ p.name }}</h3>
+          <p class="small text-muted mb-0">{{ p.category }}</p>
+          <span class="price-tag">${{ '%.2f'|format(p.price|float) }}</span>
+        </div>
+      </a>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">No recommendations yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
