@@ -57,8 +57,8 @@ Buyvora is a modern e-commerce web application built with **Flask** and **Postgr
    ```
 
 ## 📸 Preview
+<img width="1846" height="881" alt="image" src="https://github.com/user-attachments/assets/61451818-982a-4a52-8eb1-ae5c212fe624" />
+<img width="1850" height="873" alt="image" src="https://github.com/user-attachments/assets/14b645f1-9c01-4c41-a1b6-e87a460d8913" />
+<img width="1642" height="765" alt="image" src="https://github.com/user-attachments/assets/048145c0-41aa-40d5-bbab-e3ac82122245" />
+<img width="1850" height="882" alt="image" src="https://github.com/user-attachments/assets/4afb231e-79ad-449b-b7a1-7e0b55aaf9b9" />
 
-*(Add screenshots of your application here)*
-
----
-Built with ❤️ by [omthakur9819](https://github.com/omthakur9819)
